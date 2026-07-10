@@ -67,8 +67,9 @@ HarnessKit manages **all five extension types** from a unified interface — **S
 | **Windsurf** | ✓ | ✓ | — | ✓ | ✓ |
 | **OpenCode** | ✓ | ✓ | ✓ | — | ✓ |
 | **Hermes** | ✓ | ✓ | ✓ | ✓ | ✓ |
+| **Warp** | ✓ | — | — | — | ✓ |
 
-<small><i>* "—" indicates the agent currently does not support this extension type.</i></small>
+<small><i>* "—" indicates the agent currently does not support this extension type. Warp keeps MCP config in account-synced state (no local file), so it can't be managed in place.</i></small>
 
 </div>
 
@@ -86,7 +87,7 @@ HarnessKit manages **all five extension types** from a unified interface — **S
 
 ### 🤖 Agent Configs, Memory & Rules
 
-HarnessKit manages every agent's **Configs**, **Memory**, **Rules**, **Subagents**, and **Ignore** files from one place. Currently supporting **9 agents**: **Claude Code**, **Codex**, **Gemini CLI**, **Cursor**, **Antigravity**, **Copilot**, **Windsurf**, **OpenCode**, and **Hermes**.
+HarnessKit manages every agent's **Configs**, **Memory**, **Rules**, **Subagents**, and **Ignore** files from one place. Currently supporting **10 agents**: **Claude Code**, **Codex**, **Gemini CLI**, **Cursor**, **Antigravity**, **Copilot**, **Windsurf**, **OpenCode**, **Hermes**, and **Warp**.
 
 - **Config file tracking** — Automatically discovers every agent's config files — both global and per-project. Add your project directories or custom paths and HarnessKit picks them up alongside the global ones.
 - **Per-agent dashboard** — Each agent gets its own page with all files organized by category, showing scope, path, file size, and a summary of installed extensions. Expand any file to preview its content right in the app.

@@ -7,6 +7,7 @@ pub mod gemini;
 pub mod hermes;
 pub mod hook_events;
 pub mod opencode;
+pub mod warp;
 pub mod windsurf;
 
 use crate::models::ConfigScope;
@@ -201,6 +202,16 @@ pub trait AgentAdapter: Send + Sync {
     /// taken. Default `false` (the remove+snapshot path).
     fn supports_native_mcp_toggle(&self) -> bool {
         false
+    }
+
+    /// Whether this agent stores MCP servers in a local config file that
+    /// HarnessKit can read and write. Default `true`. Warp keeps MCP config
+    /// in account-synced internal state (no local file), so it returns
+    /// `false` — the scanner then has nothing to read and cross-agent MCP
+    /// deploy is rejected in `service::install_to_agent` instead of writing
+    /// a dead placeholder file.
+    fn supports_mcp_file(&self) -> bool {
+        true
     }
 
     /// Translate a hook event name from any agent's convention to this agent's convention.
@@ -431,6 +442,7 @@ pub fn all_adapters() -> Vec<Box<dyn AgentAdapter>> {
         Box::new(windsurf::WindsurfAdapter::new()),
         Box::new(opencode::OpencodeAdapter::new()),
         Box::new(hermes::HermesAdapter::new()),
+        Box::new(warp::WarpAdapter::new()),
     ]
 }
 
@@ -439,9 +451,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_all_adapters_returns_nine() {
+    fn test_all_adapters_returns_ten() {
         let adapters = all_adapters();
-        assert_eq!(adapters.len(), 9);
+        assert_eq!(adapters.len(), 10);
         let names: Vec<&str> = adapters.iter().map(|a| a.name()).collect();
         assert!(names.contains(&"claude"));
         assert!(names.contains(&"cursor"));
@@ -452,6 +464,7 @@ mod tests {
         assert!(names.contains(&"windsurf"));
         assert!(names.contains(&"opencode"));
         assert!(names.contains(&"hermes"));
+        assert!(names.contains(&"warp"));
     }
 
     #[test]
@@ -471,10 +484,29 @@ mod tests {
         // setups). Adding an agent here without a confirmed PATH bug would
         // unnecessarily rewrite users' mcp_config.json with absolute paths,
         // hurting cross-machine portability.
-        for name in ["claude", "codex", "gemini", "cursor", "copilot", "opencode", "hermes"] {
+        for name in [
+            "claude", "codex", "gemini", "cursor", "copilot", "opencode", "hermes", "warp",
+        ] {
             assert!(
                 !by_name[name].needs_path_injection(),
                 "{name} should not need path injection"
+            );
+        }
+    }
+
+    #[test]
+    fn test_supports_mcp_file_false_only_for_warp() {
+        // Warp's MCP config is account-synced internal state — no local file.
+        // Everyone else must keep the default `true`, otherwise their MCP
+        // scanning and cross-agent deploy silently vanish.
+        let adapters = all_adapters();
+        for a in &adapters {
+            let expected = a.name() != "warp";
+            assert_eq!(
+                a.supports_mcp_file(),
+                expected,
+                "{} supports_mcp_file should be {expected}",
+                a.name()
             );
         }
     }
@@ -603,6 +635,7 @@ mod tests {
             ("antigravity", ".agents/skills"), // 1.18.4+ canonical; .agent/ kept as backward-compat alias
             ("copilot", ".github/skills"),
             ("opencode", ".opencode/skills"),
+            ("warp", ".warp/skills"),
             // hermes is global-only — no project skill dir (hermes-agent#4667).
         ]
         .into_iter()

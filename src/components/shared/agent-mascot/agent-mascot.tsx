@@ -8,6 +8,7 @@ import { FallbackMascot } from "./fallback-mascot";
 import { GeminiMascot } from "./gemini-mascot";
 import { HermesMascot } from "./hermes-mascot";
 import { OpencodeMascot } from "./opencode-mascot";
+import { WarpMascot } from "./warp-mascot";
 import { WindsurfMascot } from "./windsurf-mascot";
 
 interface AgentMascotProps {
@@ -62,6 +63,11 @@ const MASCOT_MAP: Record<
     component: HermesMascot,
     className: "mascot-hermes",
     scale: 1,
+  },
+  warp: {
+    component: WarpMascot,
+    className: "mascot-warp",
+    scale: 0.95,
   },
 };
 

@@ -24,6 +24,7 @@ const PROJECT_INSTALL_SUPPORT: Record<string, Set<ExtensionKind>> = {
   copilot: new Set(["skill"]), // MCP adapter completion deferred (v2)
   opencode: new Set(["skill", "mcp"]), // hook unsupported (HookFormat::None)
   hermes: new Set<ExtensionKind>(), // global-only: no project skills (hermes-agent#4667)
+  warp: new Set(["skill"]), // MCP is account-synced (no local file); hooks/plugins unsupported
 };
 
 /** Whether the agent's adapter declares project-level support for this kind.

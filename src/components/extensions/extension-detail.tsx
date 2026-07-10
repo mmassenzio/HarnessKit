@@ -482,7 +482,15 @@ export function ExtensionDetail() {
               agents.filter((a) => a.detected && a.enabled),
               agentOrder,
             );
-            const AGENTS_WITHOUT_HOOKS = new Set(["antigravity", "opencode"]);
+            const AGENTS_WITHOUT_HOOKS = new Set([
+              "antigravity",
+              "opencode",
+              "warp",
+            ]);
+            // Warp stores MCP servers in account-synced internal state — no
+            // local config file to deploy into (mirrors the backend guard in
+            // service::install_to_agent).
+            const AGENTS_WITHOUT_MCP = new Set(["warp"]);
             // "Install to Agent" implicitly targets Global scope (see
             // service::install_to_agent v1). Filter by which agents already
             // have a GLOBAL instance, not just any instance — otherwise a
@@ -515,6 +523,10 @@ export function ExtensionDetail() {
                     const hookUnsupported =
                       group.kind === "hook" &&
                       AGENTS_WITHOUT_HOOKS.has(agent.name);
+                    const mcpUnsupported =
+                      group.kind === "mcp" &&
+                      AGENTS_WITHOUT_MCP.has(agent.name);
+                    const kindUnsupported = hookUnsupported || mcpUnsupported;
                     const isHermes =
                       agent.name === "hermes" && group.kind === "skill";
                     return (
@@ -522,7 +534,7 @@ export function ExtensionDetail() {
                         key={agent.name}
                         disabled={
                           deploying === agent.name ||
-                          hookUnsupported ||
+                          kindUnsupported ||
                           projectScopeBlocked
                         }
                         title={
@@ -530,10 +542,12 @@ export function ExtensionDetail() {
                             ? t("detail.crossAgentSoon")
                             : hookUnsupported
                               ? t("detail.hooksNotSupported")
-                              : undefined
+                              : mcpUnsupported
+                                ? t("detail.mcpNotSupported")
+                                : undefined
                         }
                         onClick={async () => {
-                          if (hookUnsupported || projectScopeBlocked) return;
+                          if (kindUnsupported || projectScopeBlocked) return;
                           if (isHermes) {
                             // Show category picker before deploying
                             const cats = await api
@@ -580,7 +594,7 @@ export function ExtensionDetail() {
                           }
                         }}
                         className={
-                          hookUnsupported || projectScopeBlocked
+                          kindUnsupported || projectScopeBlocked
                             ? "flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground/50 cursor-not-allowed"
                             : "flex items-center gap-1.5 rounded-lg border border-border bg-primary/10 px-3 py-1.5 text-xs font-medium text-foreground hover:bg-primary/20 hover:border-ring disabled:opacity-50"
                         }
@@ -591,7 +605,7 @@ export function ExtensionDetail() {
                           <Download size={12} />
                         )}
                         {agentDisplayName(agent.name)}
-                        {hookUnsupported && (
+                        {kindUnsupported && (
                           <span className="text-[10px] opacity-60 ml-0.5">
                             (N/A)
                           </span>

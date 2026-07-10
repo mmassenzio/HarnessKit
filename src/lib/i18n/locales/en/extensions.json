@@ -86,6 +86,7 @@
     "installToAgent": "Install to Agent",
     "globalOnly": " · global only (project soon)",
     "hooksNotSupported": "Hooks not supported",
+    "mcpNotSupported": "MCP config is managed inside this agent (no local file)",
     "crossAgentSoon": "Cross-agent install in project scope is coming in a future release",
     "installToSuccess": "Installed to {{agent}}. Takes effect in new sessions",
     "installToFailed": "Failed to install to {{agent}}",

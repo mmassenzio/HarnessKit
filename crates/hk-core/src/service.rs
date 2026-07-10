@@ -1333,6 +1333,12 @@ pub fn install_to_agent(
             let mut entry = source_entry.ok_or_else(|| {
                 HkError::Internal("Could not find source MCP server config".into())
             })?;
+            if !target_adapter.supports_mcp_file() {
+                return Err(HkError::Validation(format!(
+                    "Agent '{}' does not store MCP servers in a local config file",
+                    target_agent
+                )));
+            }
             if target_adapter.needs_path_injection() {
                 deployer::ensure_path_injection(&mut entry);
             }
