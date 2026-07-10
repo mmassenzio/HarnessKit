@@ -48,6 +48,32 @@
 
 ---
 
+## 从源码构建与运行
+
+如果你想自己构建，需要 **Node.js ≥ 20** 与 **Rust 1.85+**（通过 [rustup](https://rustup.rs/) 安装）；桌面版还需要 **Tauri CLI**（`cargo install tauri-cli --version "^2.0.0"`）。
+
+```bash
+git clone https://github.com/RealZST/HarnessKit.git
+cd HarnessKit
+npm ci                                 # 始终使用 `npm ci`，不要用 `npm install`
+
+# CLI + Web 界面
+npm run build                          # 前端 → dist/（会嵌入二进制文件）
+cargo build --release -p hk-cli        # → target/release/hk
+./target/release/hk status             # 试用 CLI
+./target/release/hk serve              # Web 界面位于 http://localhost:7070
+
+# 桌面应用（macOS）
+cargo tauri dev                        # 开发模式
+./build.sh                             # 发布版 DMG（Apple Silicon + Intel）与 CLI 二进制
+```
+
+将 CLI 加入 `PATH`：`mkdir -p ~/.local/bin && cp target/release/hk ~/.local/bin/`。
+
+日常开发流程（Vite HMR + 后端双终端）、测试与故障排查请参阅 [CONTRIBUTING.md](CONTRIBUTING.md)。预构建安装包见 [快速开始](#快速开始)。
+
+---
+
 ## 核心特性
 
 ### 🧩 全套扩展管理

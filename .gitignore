@@ -11,6 +11,7 @@ docs/
 .worktrees/
 branding/
 .impeccable.md
+AGENTS.md
 .env*
 output/
 crates/hk-desktop/gen/

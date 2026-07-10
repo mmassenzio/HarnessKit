@@ -48,6 +48,32 @@ Every agent, a different world. Extensions, configs, memory, and rules — scatt
 
 ---
 
+## Build & Run from Source
+
+Prefer building it yourself? You need **Node.js ≥ 20** and **Rust 1.85+** (install via [rustup](https://rustup.rs/)); the desktop app additionally needs the **Tauri CLI** (`cargo install tauri-cli --version "^2.0.0"`).
+
+```bash
+git clone https://github.com/RealZST/HarnessKit.git
+cd HarnessKit
+npm ci                                 # always `npm ci`, never `npm install`
+
+# CLI + Web UI
+npm run build                          # frontend → dist/ (embedded into the binary)
+cargo build --release -p hk-cli        # → target/release/hk
+./target/release/hk status             # try the CLI
+./target/release/hk serve              # web UI at http://localhost:7070
+
+# Desktop app (macOS)
+cargo tauri dev                        # development mode
+./build.sh                             # release DMGs (Apple Silicon + Intel) + CLI binaries
+```
+
+To put the CLI on your `PATH`: `mkdir -p ~/.local/bin && cp target/release/hk ~/.local/bin/`.
+
+For the day-to-day development workflow (Vite HMR + backend in two terminals), tests, and troubleshooting, see [CONTRIBUTING.md](CONTRIBUTING.md). Prebuilt downloads are in [Getting Started](#getting-started).
+
+---
+
 ## Key Features
 
 ### 🧩 Full Suite Extension Management
